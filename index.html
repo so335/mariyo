@@ -1,0 +1,589 @@
+        function drawPipe(ctx, pipe) {
+            const gradient = ctx.createLinearGradient(pipe.x, 0, pipe.x + pipe.width, 0);
+            gradient.addColorStop(0, '#00aa00');
+            gradient.addColorStop(0.5, '#00cc00');
+            gradient.addColorStop(1, '#008800');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(pipe.x, pipe.y, pipe.width, pipe.height);
+            
+            // Pipe cap (top part)
+            ctx.fillStyle = '#00cc00';
+            ctx.fillRect(pipe.x - 5, pipe.y, pipe.width + 10, 30);
+            
+            // Pipe details
+            ctx.strokeStyle = '#006600';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(pipe.x, pipe.y, pipe.width, pipe.height);
+            ctx.strokeRect(pipe.x - 5, pipe.y, pipe.width + 10, 30);
+            
+            // Highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.fillRect(pipe.x + 5, pipe.y, 10, pipe.height);
+        }
+
+        function drawBrick(ctx, brick) {
+            ctx.fillStyle = '#b7410e';
+            ctx.fillRect(brick.x, brick.y, brick.width, brick.height);
+            
+            ctx.strokeStyle = '#8b0000';
+            ctx.lineWidth = 2;
+            
+            // Draw brick pattern
+            const brickHeight = 20;
+            for (let y = brick.y; y < brick.y + brick.height; y += brickHeight) {
+                ctx.beginPath();
+                ctx.moveTo(brick.x, y);
+                ctx.lineTo(brick.x + brick.width, y);
+                ctx.stroke();
+                
+                // Offset pattern for alternate rows
+                const offset = ((y - brick.y) / brickHeight % 2 === 0) ? 0 : 25;
+                for (let x = brick.x + offset; x < brick.x + brick.width; x += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x, y + brickHeight);
+                    ctx.stroke();
+                }
+            }
+            
+            // Highlight
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+            ctx.fillRect(brick.x, brick.y, brick.width, 5);
+        }
+
+        function drawGround(ctx, platform) {
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(platform.x, platform.y + 20, platform.width, platform.height - 20);
+            
+            ctx.fillStyle = '#00aa00';
+            ctx.fillRect(platform.x, platform.y, platform.width, 20);
+            
+            // Grass details
+            ctx.fillStyle = '#00cc00';
+            for (let x = platform.x; x < platform.x + platform.width; x += 20) {
+                ctx.beginPath();
+                ctx.moveTo(x, platform.y + 20);
+                ctx.lineTo(x + 10, platform.y);
+                ctx.lineTo(x + 20, platform.y + 20);
+                ctx.fill();
+            }
+        }
+
+        function drawCastle(ctx) {
+            if (!castle) return;
+            
+            const { x, y, width, height } = castle;
+            
+            // Main castle body
+            ctx.fillStyle = '#4a4a4a';
+            ctx.fillRect(x, y, width, height);
+            
+            // Castle towers
+            ctx.fillStyle = '#5a5a5a';
+            ctx.fillRect(x - 20, y - 40, 40, 80);
+            ctx.fillRect(x + width - 20, y - 40, 40, 80);
+            ctx.fillRect(x + width/2 - 20, y - 60, 40, 100);
+            
+            // Tower tops
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.moveTo(x - 25, y - 40);
+            ctx.lineTo(x, y - 80);
+            ctx.lineTo(x + 25, y - 40);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(x + width - 25, y - 40);
+            ctx.lineTo(x + width, y - 80);
+            ctx.lineTo(x + width + 25, y - 40);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(x + width/2 - 25, y - 60);
+            ctx.lineTo(x + width/2, y - 100);
+            ctx.lineTo(x + width/2 + 25, y - 60);
+            ctx.fill();
+            
+            // Door
+            ctx.fillStyle = '#2a2a2a';
+            ctx.beginPath();
+            ctx.arc(x + width/2, y + height, 30, Math.PI, 0);
+            ctx.fill();
+            
+            if (gameData.allQuestionsAnswered) {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(x + width/2 - 25, y + height - 50, 50, 50);
+            }
+            
+            // Windows
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(x + 10, y + 30, 20, 30);
+            ctx.fillRect(x + width - 30, y + 30, 20, 30);
+            ctx.fillRect(x + width/2 - 10, y + 20, 20, 30);
+        }
+
+        function drawFlag(ctx) {
+            if (!flag) return;
+            
+            // Pole
+            ctx.fillStyle = '#ddd';
+            ctx.fillRect(flag.x, flag.y, flag.width, flag.height);
+            
+            // Flag
+            if (flag.reached) {
+                ctx.fillStyle = '#00ff00';
+            } else {
+                ctx.fillStyle = '#ff0000';
+            }
+            
+            ctx.beginPath();
+            ctx.moveTo(flag.x + flag.width, flag.y);
+            ctx.lineTo(flag.x + flag.width + 40, flag.y + 20);
+            ctx.lineTo(flag.x + flag.width, flag.y + 40);
+            ctx.fill();
+        }
+
+        function drawClouds(ctx) {
+            clouds.forEach(cloud => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.beginPath();
+                ctx.arc(cloud.x, cloud.y, cloud.size, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.size * 0.5, cloud.y - cloud.size * 0.3, cloud.size * 0.8, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.size, cloud.y, cloud.size * 0.9, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function drawParticles(ctx) {
+            particles.forEach((p, index) => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                ctx.globalAlpha = 1;
+                
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.3; // gravity
+                p.life -= 0.02;
+                
+                if (p.life <= 0) {
+                    particles.splice(index, 1);
+                }
+            });
+        }
+
+        // ==========================================
+        // نظام الأسئلة
+        // ==========================================
+        function showQuestion(blockIndex) {
+            if (gameData.isPaused || gameData.gameOver) return;
+            
+            const block = questionBlocks[blockIndex];
+            if (block.used) return;
+            
+            gameData.isPaused = true;
+            currentQuestionIndex = block.questionIndex;
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('qNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('exampleText').innerHTML = question.q;
+            
+            const optionsDiv = document.getElementById('qOptions');
+            optionsDiv.innerHTML = '';
+            
+            question.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(idx, question.correct, blockIndex);
+                optionsDiv.appendChild(btn);
+            });
+            
+            document.getElementById('questionModal').style.display = 'flex';
+        }
+
+        function checkAnswer(selected, correct, blockIndex) {
+            const buttons = document.querySelectorAll('.option-btn');
+            const block = questionBlocks[blockIndex];
+            
+            if (selected === correct) {
+                buttons[selected].classList.add('correct');
+                playSound('correct');
+                
+                gameData.score += 100;
+                gameData.correctAnswers++;
+                createParticles(block.x + 25, block.y, '#FFD700', 10);
+                
+                setTimeout(() => {
+                    closeQuestion(blockIndex, true);
+                }, 1000);
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[correct].classList.add('correct');
+                playSound('wrong');
+                
+                gameData.lives--;
+                gameData.wrongAnswers++;
+                
+                if (gameData.lives <= 0) {
+                    setTimeout(() => gameOver(), 1000);
+                } else {
+                    setTimeout(() => {
+                        closeQuestion(blockIndex, false);
+                    }, 1500);
+                }
+            }
+            
+            updateUI();
+        }
+
+        function closeQuestion(blockIndex, answered) {
+            document.getElementById('questionModal').style.display = 'none';
+            gameData.isPaused = false;
+            
+            if (answered) {
+                questionBlocks[blockIndex].used = true;
+                gameData.questionsAnswered++;
+                
+                if (gameData.questionsAnswered >= gameData.totalQuestions) {
+                    gameData.allQuestionsAnswered = true;
+                    document.getElementById('rightArrow').style.display = 'block';
+                    document.getElementById('controlsHint').textContent = '🏰 اذهبي إلى المغارة للفوز!';
+                    playSound('powerup');
+                }
+            }
+            
+            updateUI();
+        }
+
+        // ==========================================
+        // نظام اللعبة الرئيسي
+        // ==========================================
+        function updatePhysics() {
+            if (gameData.isPaused || gameData.gameOver) return;
+            
+            // Horizontal movement
+            if (keys['ArrowRight'] || keys['KeyD']) {
+                player.velocityX = player.speed;
+                player.facingRight = true;
+                player.isRunning = true;
+            } else if (keys['ArrowLeft'] || keys['KeyA']) {
+                player.velocityX = -player.speed;
+                player.facingRight = false;
+                player.isRunning = true;
+            } else {
+                player.velocityX *= 0.8;
+                player.isRunning = false;
+            }
+            
+            // Apply gravity
+            player.velocityY += 0.6;
+            
+            // Update position
+            player.x += player.velocityX;
+            player.y += player.velocityY;
+            
+            // Check ground collision
+            player.grounded = false;
+            
+            // Platform collisions
+            platforms.forEach(plat => {
+                if (player.x < plat.x + plat.width &&
+                    player.x + player.width > plat.x &&
+                    player.y + player.height > plat.y &&
+                    player.y + player.height < plat.y + plat.height + 20 &&
+                    player.velocityY >= 0) {
+                    
+                    player.y = plat.y - player.height;
+                    player.velocityY = 0;
+                    player.grounded = true;
+                    player.isJumping = false;
+                }
+            });
+            
+            // Brick collisions (from below)
+            bricks.forEach(brick => {
+                if (player.x < brick.x + brick.width &&
+                    player.x + player.width > brick.x &&
+                    player.y < brick.y + brick.height &&
+                    player.y + player.height > brick.y) {
+                    
+                    // Hit from below
+                    if (player.velocityY < 0 && player.y > brick.y) {
+                        player.velocityY = 0;
+                        player.y = brick.y + brick.height;
+                    }
+                    // Stand on top
+                    else if (player.velocityY >= 0 && player.y < brick.y) {
+                        player.y = brick.y - player.height;
+                        player.velocityY = 0;
+                        player.grounded = true;
+                        player.isJumping = false;
+                    }
+                }
+            });
+            
+            // Pipe collisions
+            pipes.forEach(pipe => {
+                if (player.x < pipe.x + pipe.width &&
+                    player.x + player.width > pipe.x &&
+                    player.y + player.height > pipe.y &&
+                    player.y < pipe.y + pipe.height) {
+                    
+                    // Stand on pipe
+                    if (player.velocityY >= 0 && player.y < pipe.y) {
+                        player.y = pipe.y - player.height;
+                        player.velocityY = 0;
+                        player.grounded = true;
+                        player.isJumping = false;
+                    }
+                    // Hit side
+                    else if (player.velocityX > 0 && player.x < pipe.x) {
+                        player.x = pipe.x - player.width;
+                        player.velocityX = 0;
+                    }
+                    else if (player.velocityX < 0 && player.x > pipe.x) {
+                        player.x = pipe.x + pipe.width;
+                        player.velocityX = 0;
+                    }
+                }
+            });
+            
+            // Question block collisions
+            questionBlocks.forEach((block, index) => {
+                if (!block.used && block.active &&
+                    player.x < block.x + block.width &&
+                    player.x + player.width > block.x &&
+                    player.y < block.y + block.height &&
+                    player.y + player.height > block.y) {
+                    
+                    // Hit from below
+                    if (player.velocityY < 0 && player.y > block.y) {
+                        block.bounce = -10;
+                        player.velocityY = 0;
+                        showQuestion(index);
+                    }
+                    // Stand on top
+                    else if (player.velocityY >= 0 && player.y < block.y) {
+                        player.y = block.y - player.height;
+                        player.velocityY = 0;
+                        player.grounded = true;
+                        player.isJumping = false;
+                    }
+                }
+                
+                // Update bounce animation
+                if (block.bounce < 0) {
+                    block.bounce += 1;
+                }
+            });
+            
+            // Castle collision (win condition)
+            if (gameData.allQuestionsAnswered && castle &&
+                player.x > castle.x &&
+                player.x < castle.x + castle.width &&
+                player.y + player.height > castle.y) {
+                
+                victory();
+            }
+            
+            // Fall off screen
+            if (player.y > canvas.height) {
+                playSound('fall');
+                gameData.lives--;
+                updateUI();
+                
+                if (gameData.lives <= 0) {
+                    gameOver();
+                } else {
+                    // Respawn
+                    player.x = 100;
+                    player.y = 300;
+                    player.velocityY = 0;
+                    camera.x = 0;
+                }
+            }
+            
+            // Update camera
+            if (player.x > camera.x + canvas.width * 0.4) {
+                camera.x = player.x - canvas.width * 0.4;
+            }
+            if (player.x < camera.x) {
+                player.x = camera.x;
+            }
+            
+            // Update animation frame
+            player.animFrame++;
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#5c94fc';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.save();
+            ctx.translate(-camera.x, -camera.y);
+            
+            // Draw clouds
+            drawClouds(ctx);
+            
+            // Draw ground
+            platforms.forEach(plat => drawGround(ctx, plat));
+            
+            // Draw bricks
+            bricks.forEach(brick => drawBrick(ctx, brick));
+            
+            // Draw pipes
+            pipes.forEach(pipe => drawPipe(ctx, pipe));
+            
+            // Draw question blocks
+            questionBlocks.forEach(block => drawQuestionBlock(ctx, block, Date.now()));
+            
+            // Draw flag
+            drawFlag(ctx);
+            
+            // Draw castle
+            drawCastle(ctx);
+            
+            // Draw player
+            drawMario(ctx, player.x, player.y, player.width, player.height, 
+                     player.facingRight, player.isRunning, player.isJumping, player.animFrame);
+            
+            // Draw particles
+            drawParticles(ctx);
+            
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            updatePhysics();
+            draw();
+            
+            if (!gameData.gameOver) {
+                gameLoopId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // ==========================================
+        // أنظمة اللعبة
+        // ==========================================
+        function updateTimer() {
+            if (gameData.isPaused || gameData.gameOver) return;
+            
+            gameData.timeRemaining--;
+            
+            const minutes = Math.floor(gameData.timeRemaining / 60);
+            const seconds = gameData.timeRemaining % 60;
+            document.getElementById('timeVal').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (gameData.timeRemaining <= 0) {
+                timeout();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('livesVal').textContent = gameData.lives;
+            document.getElementById('scoreVal').textContent = gameData.score;
+            document.getElementById('qProgress').textContent = 
+                `${gameData.questionsAnswered}/${gameData.totalQuestions}`;
+        }
+
+        function getPerformanceLevel() {
+            const percentage = (gameData.correctAnswers / gameData.totalQuestions) * 100;
+            const timeBonus = gameData.timeRemaining > 60 ? 1.1 : 1.0;
+            const finalScore = Math.floor(gameData.score * timeBonus);
+            
+            if (percentage >= 90 && gameData.wrongAnswers <= 1) return 'excellent';
+            if (percentage >= 80) return 'veryGood';
+            if (percentage >= 70) return 'good';
+            if (percentage >= 60) return 'average';
+            return 'needsWork';
+        }
+
+        function victory() {
+            gameData.gameOver = true;
+            gameData.victory = true;
+            stopMusic();
+            playSound('castle');
+            
+            const level = getPerformanceLevel();
+            const data = encouragementMessages[level];
+            const timeBonus = gameData.timeRemaining > 60 ? Math.floor(gameData.score * 0.1) : 0;
+            const finalScore = gameData.score + timeBonus;
+            
+            document.getElementById('castleStars').textContent = level === 'excellent' ? '🌟🏰✨🎉' : 
+                                                                level === 'veryGood' ? '⭐🏰✨🎊' : '🏰✨🎉';
+            document.getElementById('performanceBadge').textContent = data.badge;
+            document.getElementById('performanceBadge').className = `performance-level ${data.badgeClass}`;
+            document.getElementById('encouragementText').textContent = 
+                data.messages[Math.floor(Math.random() * data.messages.length)];
+            document.getElementById('castleScore').textContent = finalScore;
+            document.getElementById('castleCorrect').textContent = 
+                `${gameData.correctAnswers}/${gameData.totalQuestions}`;
+            document.getElementById('castleWrong').textContent = gameData.wrongAnswers;
+            
+            const minutes = Math.floor(gameData.timeRemaining / 60);
+            const seconds = gameData.timeRemaining % 60;
+            document.getElementById('castleTime').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('castleGrade').textContent = data.grade;
+            
+            if (timeBonus > 0) {
+                document.getElementById('timeBonus').textContent = `+${timeBonus} نقطة إضافية للسرعة! 🚀`;
+            }
+            
+            document.getElementById('castleScreen').style.display = 'flex';
+            document.getElementById('gameUI').style.display = 'none';
+        }
+
+        function gameOver() {
+            gameData.gameOver = true;
+            stopMusic();
+            
+            document.getElementById('finalScore').textContent = gameData.score;
+            document.getElementById('finalMessage').textContent = 
+                `أجبتِ على ${gameData.correctAnswers} من ${gameData.totalQuestions} أسئلة بشكل صحيح`;
+            document.getElementById('resultScreen').style.display = 'flex';
+            document.getElementById('gameUI').style.display = 'none';
+        }
+
+        function timeout() {
+            gameData.gameOver = true;
+            stopMusic();
+            playSound('timeout');
+            
+            document.getElementById('timeoutScore').textContent = gameData.score;
+            document.getElementById('timeoutDetails').textContent = 
+                `أجبتِ على ${gameData.questionsAnswered} من ${gameData.totalQuestions} أسئلة`;
+            document.getElementById('timeoutScreen').style.display = 'flex';
+            document.getElementById('gameUI').style.display = 'none';
+        }
+
+        function startGame() {
+            initAudio();
+            playMarioTheme();
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameUI').style.display = 'block';
+            
+            generateWorld();
+            gameData.startTime = Date.now();
+            gameData.timerInterval = setInterval(updateTimer, 1000);
+            
+            gameLoop();
+        }
+
+        // Prevent context menu on right click
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Prevent spacebar scrolling
+        window.addEventListener('keydown', function(e) {
+            if(e.keyCode === 32 && e.target === document.body) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
